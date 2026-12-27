@@ -6,7 +6,7 @@ Rules for agents: never send real patient data; never set confirm_write or confi
 
 ## Integration
 - [Agent integration guide](agents.html): workflow REST API, checkpoint loop, MCP authentication (_meta, ID token, signed actor assertion), tool schemas, error codes, recipes
-- [Sample run](walkthrough.html): one real run written out in full: synthetic patient, each agent's work, the 10-action plan with policy citations, open questions, finished PDF, cost (1.4 cents) and time (about 1 minute)
+- [Sample run](walkthrough.html): one real run written out in full: synthetic patient, each agent's work, the 10-action plan with policy citations, open questions, finished PDF, cost (2 cents) and time (49 seconds)
 - [Introduction](intro.html): the problem CarePath addresses (discharge delays), root-cause maps, model and MCP design choices
 - [Architecture overview](index.html): cloud architecture map (including the observability, evaluation and analytics band), data analytics (Cloud Trace, Monitoring SLOs, release gate, BigQuery, Looker Studio, data agent reports) and security controls
 - [Improvements](improvements.html): December 2026 quality results (0 to 19 of 22 test patients passing), what failed, what was fixed, and the limits of the test
