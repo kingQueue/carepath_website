@@ -57,7 +57,7 @@
     <h3>Improving security</h3>
     <p>Most of this round was about making sure only checked things reach production:</p>
     <ul>
-      <li><strong>Every image is scanned once, by the release gate.</strong> Each image is scanned for vulnerabilities before release and tagged once it passes, so a re-deploy doesn't pay to scan it again.</li>
+      <li><strong>Every image is scanned once, by the release gate.</strong> Each image is scanned for vulnerabilities before release and tagged once it passes, so a re-deploy doesn't pay to scan it again. <em>Update, 27 December 2026: from version 1.1.3, deploys no longer scan images. Red Red Oak scans the app image on GitHub when its Dockerfile or dependencies change, and both live images can be scanned by hand.</em></li>
       <li><strong>Base images are pinned to an exact version,</strong> so builds are reproducible and an upstream change can't slip in unnoticed. The gate already proved itself: it blocked a release because of a High-severity vulnerability in the base image, before anything shipped.</li>
       <li><strong>Policies are published through checks:</strong> a prompt-injection scan, duplicate-document detection, and a test that every release-gate case still finds its policy. The policy bucket now keeps every old version, so any change can be undone.</li>
       <li><strong>Deployed images can be rescanned on demand,</strong> so I can check them against newly published vulnerabilities before a demo.</li>
