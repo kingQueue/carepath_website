@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>CarePath AI · Sample run, step by step</title>
+  <meta name="description" content="A sample CarePath AI run, step by step: the synthetic patient, what each agent did, the full plan, the open questions and the finished discharge document.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="alternate" type="text/plain" href="llms.txt" title="Agent-readable index">
+</head>
+<body>
+<header class="app-header">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">C</span>CarePath AI</a>
+  <nav class="nav" aria-label="Site">
+    <a href="intro.html">Introduction</a>
+    <a href="./">Overview</a>
+    <a href="./#demo">Demo</a>
+    <a href="walkthrough.html" aria-current="page">Sample run</a>
+    <a href="./#architecture">Architecture</a>
+    <a href="./#analytics">Analytics</a>
+    <a href="./#security">Security</a>
+    <a href="agents.html">Agent integration guide</a>
+    <a href="improvements.html">Improvements</a>
+    <a href="notes.html">Developer notes</a>
+    <a href="https://github.com/kingQueue/carepathai">Source</a>
+  </nav>
+</header>
+
+<main class="page-shell">
+  <section class="panel">
+    <div class="eyebrow">Sample run</div>
+    <h1>One discharge plan, from request to document</h1>
+    <p class="lede">This is a real run of CarePath AI for one synthetic patient, written out so you can follow it without signing in. The results below come from the saved run, not a mock-up.</p>
+    <div class="card-grid">
+      <div class="card"><p>Time from start to document</p><div class="stat">1 minute</div><p>In automatic mode</p></div>
+      <div class="card"><p>AI cost</p><div class="stat">1.4 cents</div><p>13 calls to Gemini 3.1 Flash-Lite</p></div>
+      <div class="card green"><p>Plan</p><div class="stat">10 actions</div><p>All from fixed hospital rules</p></div>
+      <div class="card yellow"><p>Left for the clinician</p><div class="stat">2 questions</div><p>Not answered with a guess</p></div>
+    </div>
+    <p class="notice">The run was recorded on 25 December 2026 during testing, in automatic mode, so nobody reviewed it along the way. Normally the workflow stops after each step for a person to approve or edit. Each step below says what that person would check.</p>
+    <p class="toc"><a href="#request">The request</a> <a href="#steps">Step by step</a> <a href="#plan">The plan</a> <a href="#document">The document</a> <a href="#notice">What to notice</a></p>
+  </section>
+
+  <section class="panel" id="request">
+    <h2>The request</h2>
+    <blockquote>Plan a safe discharge home for a patient with Chronic obstructive bronchitis, Ischemic heart disease and Acute bronchitis. Include fall risk, equipment and home health needs where policy supports them.</blockquote>
+    <p>The patient is 62 and was made up by Synthea, a synthetic patient generator. The record lists 8 active medications, no recorded allergies, no follow-up visits booked, and unsatisfactory housing.</p>
+  </section>
+
+  <section class="panel" id="steps">
+    <h2>Step by step</h2>
+    <h3>1. The coordinator outlines the work <span class="muted">(7.0 seconds)</span></h3>
+    <p>It turns the request into a goal and a policy search: discharge planning, fall risk, home health and equipment.</p>
+    <p><strong>A person checks:</strong> is this the right goal, and is anything missing?</p>
+
+    <h3>2. The researcher finds the hospital policies <span class="muted">(18.8 seconds)</span></h3>
+    <p>It finds 9 sections across 5 policies. Search finds 3 of them. Fixed rules add the other 6 from the patient's record, so a policy that must apply can't be missed because of how the request was worded. Each finding cites its policy, for example:</p>
+    <blockquote>All adult inpatients must undergo MFS assessment within 4 hours prior to discharge. [HVHS-FALL-2024.3 §4.1]</blockquote>
+    <p>A self-check found a problem with the first answer, so the researcher answered again.</p>
+    <p><strong>A person checks:</strong> do the policies apply to this patient, and do the findings match them?</p>
+
+    <h3>3. The operations agent reads the record and writes the plan <span class="muted">(14.4 seconds)</span></h3>
+    <p>It uses a separate, private tool server (MCP) to read the patient summary, check medications against allergies, list the required visits and look up open appointments. Two required visits have no booking: Pulmonology and Primary Care. The fixed checks find no risky medication combination.</p>
+    <p>Code writes the 10 actions that follow directly from the record and policy. The model may add more, but here it had nothing to add. A self-check made it answer again on this step too.</p>
+    <p><strong>A person checks:</strong> is each action right for this patient?</p>
+
+    <h3>4. Code checks the evidence <span class="muted">(no AI)</span></h3>
+    <p>All 5 kinds of required evidence are present: patient summary, medications, allergy check, follow-up status and policy. No policies conflict. If two had, the workflow would show both and ask a person to choose.</p>
+
+    <h3>5. The safety reviewer looks for gaps <span class="muted">(3.9 seconds)</span></h3>
+    <p>It approves the plan with no required changes and raises two points. The 8 medications trigger a pharmacy call, which is already in the plan. No specific hospital rule covers ischemic heart disease, so the clinician should make sure cardiac follow-up is included.</p>
+    <p><strong>A person checks:</strong> are the concerns handled? If the reviewer asks for changes, the plan is corrected once and reviewed again.</p>
+
+    <h3>6. Open questions go to the clinician <span class="muted">(6.9 seconds)</span></h3>
+    <ol>
+      <li>Does the patient need medical equipment or home health services? If so, what specific limits in function support that?</li>
+      <li>Does the patient have any allergies? None are recorded, which doesn't mean there are none.</li>
+    </ol>
+    <p><strong>A person</strong> answers each question or marks it as left out. This automatic run left both unanswered and listed them in the document.</p>
+
+    <h3>7. The writer drafts the document <span class="muted">(7.9 seconds)</span></h3>
+    <p>The model writes the explanations. Code adds the medications, allergies, follow-up visits and approved actions word for word. The document is encrypted before it is stored.</p>
+  </section>
+
+  <section class="panel" id="plan">
+    <h2>The plan</h2>
+    <p class="muted">Lightly shortened. Where a policy sets the rule, its citation is shown.</p>
+    <table>
+      <thead><tr><th scope="col">Action</th><th scope="col">Why</th><th scope="col">Policy</th></tr></thead>
+      <tbody>
+        <tr><td>Pulmonology visit within 14 days</td><td>COPD follow-up rule</td><td>HVHS-COPD-2025.1 §5.1</td></tr>
+        <tr><td>Primary care visit within 7 to 14 days</td><td>Required for every adult going home</td><td>HVHS-DISCH-2026.1</td></tr>
+        <tr><td>Warn about dizziness from nitroglycerin; sit on the bed edge for 30 to 60 seconds before standing</td><td>It is on the fall policy's medication list</td><td>HVHS-FALL-2024.3 §4.1</td></tr>
+        <tr><td>Confirm allergies with the patient or caregiver</td><td>None are recorded</td><td>None</td></tr>
+        <tr><td>Pharmacy check-in call within 48 to 72 hours</td><td>8 active medications; the rule starts at 8</td><td>HVHS-MEDREC-2025.2 §2.4</td></tr>
+        <tr><td>Give the COPD Zone Action Plan; recommend pulmonary rehabilitation starting 4 weeks after discharge</td><td>COPD discharge bundle</td><td>HVHS-COPD-2025.1 §5.1</td></tr>
+        <tr><td>Repeat the Morse Fall Scale within 4 hours before discharge and follow its level</td><td>Fall risk is part of the request</td><td>HVHS-FALL-2024.3 §4.1</td></tr>
+        <tr><td>Social work confirms that the home is safe</td><td>The record lists unsatisfactory housing</td><td>None</td></tr>
+        <tr><td>Clinician decides on equipment and home health, with a face-to-face evaluation if needed</td><td>The request asks for it</td><td>HVHS-DME-2024.3 §1.5</td></tr>
+        <tr><td>Clinician confirms the management of acute bronchitis and ischemic heart disease</td><td>No specific hospital rule covers them</td><td>None</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">The policies belong to Hope Valley Health System, a fictional hospital.</p>
+  </section>
+
+  <section class="panel" id="document">
+    <h2>The document</h2>
+    <p>The result is a 3-page draft summary with cited instructions, all 8 active medications, the follow-up visits, a list for the care team, the two open questions and the policy sources. Its first page says:</p>
+    <blockquote>Made automatically. No person has reviewed this document.</blockquote>
+    <p><a href="sample-discharge-plan.pdf">Open the finished PDF</a></p>
+  </section>
+
+  <section class="panel" id="notice">
+    <h2>What to notice</h2>
+    <ul>
+      <li><strong>The AI doesn't have to remember the rules.</strong> Code writes what policy always requires. The model searches, explains and reviews.</li>
+      <li><strong>Missing information stays missing.</strong> The run asked about allergies instead of writing "no allergies", and left the medication directions to be confirmed.</li>
+      <li><strong>Every step is recorded.</strong> The app keeps a plain-language log of what each step did, how long it took and who approved it.</li>
+      <li><strong>It isn't complete.</strong> The plan covers the three conditions in the request. The record also lists anemia, prediabetes, obesity and recurrent urinary tract infection, and the document doesn't mention them. A clinician would need to add them.</li>
+    </ul>
+    <p>This is one run, not proof of quality. The <a href="improvements.html">improvements page</a> has the results across 22 test patients and the limits of that test.</p>
+  </section>
+
+  <section class="panel">
+    <p><a href="./#demo">Watch the demo</a> · <a href="./#architecture">See the architecture</a> · <a href="https://github.com/kingQueue/carepathai">Read the source</a></p>
+  </section>
+</main>
+<footer>CarePath AI is a portfolio project. Synthetic data only; not for clinical use.</footer>
+</body>
+</html>
