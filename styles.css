@@ -126,3 +126,17 @@ section[id] { scroll-margin-top:72px; }
 .chart .bar { fill:var(--blue); } .chart .col:hover .bar { fill:var(--blue-dark); }
 .chart .tick { fill:var(--muted); font-size:13px; } .chart .val { fill:var(--text); font-size:15px; font-weight:600; }
 @media (max-width:560px) { .chart .tick { font-size:19px; } .chart .val { font-size:24px; } .chart .tick tspan { display:none; } }
+
+/* Improvements page: scores over time. */
+.chart-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); gap:28px 32px; margin-top:16px; }
+.chart-grid .chart { margin:0; min-width:0; }
+.chart.small { max-width:500px; margin:24px 0 0; }
+.chart figcaption h3 { margin:0; font-size:16px; }
+.chart figcaption p { margin:2px 0 8px; color:var(--muted); font-size:14px; }
+.chart .limit { stroke:var(--muted); stroke-width:1.5; stroke-dasharray:6 4; }
+.limit-key { margin:0 0 4px; color:var(--muted); font-size:13px; }
+.limit-key::before { content:""; display:inline-block; width:22px; margin-right:8px; vertical-align:4px; border-top:2px dashed var(--muted); }
+.chart details { margin-top:4px; font-size:14px; }
+.chart summary { color:var(--blue-dark); cursor:pointer; }
+.chart-tip { position:fixed; z-index:20; max-width:240px; padding:6px 10px; color:#fff; background:var(--text); border-radius:3px; font-size:13px; line-height:1.4; pointer-events:none; }
+@media (max-width:560px) { figure.chart .tick { font-size:14px; } figure.chart .val { font-size:16px; } }

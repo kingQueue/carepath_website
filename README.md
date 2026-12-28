@@ -8,7 +8,7 @@ that uses synthetic data only. It is live at https://kingqueue.github.io/carepat
 | `index.html` | Overview: demo video, architecture map, analytics and security |
 | `intro.html` | The problem CarePath addresses |
 | `walkthrough.html` | A sample run, step by step (`sample-discharge-plan.pdf` is its document) |
-| `improvements.html` | Test results, what failed and what was fixed |
+| `improvements.html` | Test results, scores over time, what failed and what was fixed |
 | `agents.html` | Integration guide for agents |
 | `notes.html` | Developer notes |
 | `llms.txt` | Index for AI agents |
